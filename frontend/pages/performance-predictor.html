@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Performance Predictor — EduPath AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="app-sidebar"></div>
+
+    <div class="main-wrapper">
+      <div id="app-topbar"></div>
+
+      <main class="page-content">
+        <div id="perf-status-banner" class="status-banner" style="display:none;" role="status" aria-live="polite">
+          <span id="perf-status-text"></span>
+        </div>
+
+        <section class="grid-sidebar-main">
+          <!-- Left Column: Academic Input Form & Model Diagnostics -->
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Academic Input Signals</h2>
+                  <p class="card-subtitle">Enter your current metrics for ML score estimation</p>
+                </div>
+                <span class="badge badge-purple" id="perf-model-badge">ML Ready</span>
+              </div>
+
+              <form id="performance-form" novalidate>
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label class="form-label" for="perf-cgpa">Previous CGPA (0 - 10)</label>
+                    <input type="number" id="perf-cgpa" class="form-control" min="0" max="10" step="0.01" placeholder="e.g., 8.20" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="perf-prev-sem">Prev Semester GPA</label>
+                    <input type="number" id="perf-prev-sem" class="form-control" min="0" max="10" step="0.01" placeholder="Optional" />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="perf-subject-marks">Subject-Wise Marks (0 - 100, comma-separated)</label>
+                  <input type="text" id="perf-subject-marks" class="form-control" placeholder="Optional, e.g., 84, 78, 91, 82" />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="perf-attendance">
+                    <span>Attendance Percentage *</span>
+                    <span id="perf-attendance-val" style="font-family:var(--font-mono);">85%</span>
+                  </label>
+                  <input type="range" id="perf-attendance" class="form-range" min="0" max="100" value="85" />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="perf-assignments">
+                    <span>Assignment Completion *</span>
+                    <span id="perf-assignments-val" style="font-family:var(--font-mono);">88%</span>
+                  </label>
+                  <input type="range" id="perf-assignments" class="form-range" min="0" max="100" value="88" />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="perf-internal">
+                    <span>Internal Examination Marks *</span>
+                    <span id="perf-internal-val" style="font-family:var(--font-mono);">80%</span>
+                  </label>
+                  <input type="range" id="perf-internal" class="form-range" min="0" max="100" value="80" />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="perf-study">
+                    <span>Weekly Study Hours *</span>
+                    <span id="perf-study-val" style="font-family:var(--font-mono);">16 hrs</span>
+                  </label>
+                  <input type="range" id="perf-study" class="form-range" min="0" max="60" value="16" />
+                </div>
+
+                <div id="perf-form-error" style="display:none;margin:10px 0;padding:10px 12px;border-radius:8px;background:var(--danger-bg);color:#991b1b;font-size:12.5px;"></div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px;" id="predict-performance-btn">
+                  Predict Performance
+                </button>
+              </form>
+            </article>
+
+            <!-- Model Evaluation Metrics Card -->
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Regression Model Metrics</h3>
+                  <p class="card-subtitle">Evaluated on held-out test set</p>
+                </div>
+              </div>
+              <div id="perf-model-diagnostics" style="display:flex;flex-direction:column;gap:7px;font-size:12.5px;color:var(--text-secondary);"></div>
+            </article>
+          </div>
+
+          <!-- Right Column: Prediction Results & History -->
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <div id="perf-empty-state" class="card">
+              <div class="empty-state">
+                <div class="empty-state-title">No academic prediction generated yet</div>
+                <p class="empty-state-text">Enter your academic metrics on the left and click <strong>Predict Performance</strong> to estimate your academic score, risk level, and personalized suggestions.</p>
+              </div>
+            </div>
+
+            <div id="perf-results-panel" style="display:none;flex-direction:column;gap:20px;">
+              <div class="grid-3">
+                <article class="card kpi-card">
+                  <span class="kpi-label">Predicted Academic Score</span>
+                  <div class="kpi-value" id="pred-score-val">--</div>
+                  <div class="kpi-meta"><span class="badge badge-navy" id="pred-gpa-equiv">Est. GPA: --</span></div>
+                </article>
+
+                <article class="card kpi-card">
+                  <span class="kpi-label">Performance Category</span>
+                  <div class="kpi-value" id="pred-category-val" style="font-size:18px;line-height:1.3;">--</div>
+                  <div class="kpi-meta"><span class="badge badge-purple" id="pred-model-ver">--</span></div>
+                </article>
+
+                <article class="card kpi-card">
+                  <span class="kpi-label">Academic Risk Level</span>
+                  <div class="kpi-value" id="pred-risk-val" style="font-size:21px;">--</div>
+                  <div class="kpi-meta"><span class="badge" id="pred-risk-badge">--</span></div>
+                </article>
+              </div>
+
+              <div class="status-banner" id="pred-disclaimer-box" style="background:var(--bg-subtle);font-size:12px;color:var(--text-secondary);"></div>
+
+              <div class="grid-2">
+                <article class="card">
+                  <div class="card-header">
+                    <div>
+                      <h3 class="card-title">Important Influencing Factors</h3>
+                      <p class="card-subtitle">Feature weights from trained Scikit-learn model</p>
+                    </div>
+                  </div>
+                  <div class="chart-box">
+                    <canvas id="perfFactorChart"></canvas>
+                  </div>
+                </article>
+
+                <article class="card">
+                  <div class="card-header">
+                    <div>
+                      <h3 class="card-title">Areas Requiring Improvement &amp; Advice</h3>
+                      <p class="card-subtitle">Personalized recommendations from your inputs</p>
+                    </div>
+                  </div>
+                  <div id="perf-improvement-areas" style="margin-bottom:12px;"></div>
+                  <div class="activity-list" id="perf-suggestions-list"></div>
+                </article>
+              </div>
+            </div>
+
+            <!-- Historical Predictions Chart & List -->
+            <div class="grid-2">
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Historical Prediction Chart</h3>
+                    <p class="card-subtitle">Your saved MySQL academic score estimates</p>
+                  </div>
+                </div>
+                <div class="chart-box">
+                  <canvas id="perfHistoryChart"></canvas>
+                  <div id="perf-history-chart-empty" class="chart-empty" style="display:none;"></div>
+                </div>
+              </article>
+
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Prediction History</h3>
+                    <p class="card-subtitle">Stored in MySQL predictions table</p>
+                  </div>
+                  <span class="badge badge-navy" id="perf-history-count">0 logs</span>
+                </div>
+                <div class="activity-list" id="perf-history-list"></div>
+              </article>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/data/demoStore.js"></script>
+  <script src="../js/utils/auth.js"></script>
+  <script src="../js/components/layout.js"></script>
+  <script src="../js/utils/charts.js"></script>
+  <script src="../js/pages/performance.js"></script>
+</body>
+</html>

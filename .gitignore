@@ -1,0 +1,30 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Uploaded files, certs & logs
+uploads/
+logs/
+*.log
+*.pem
+*.key
+*.crt
+*.sqlite
+*.db
+
+# IDE
+.vscode/
+.idea/

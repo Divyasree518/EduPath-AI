@@ -1,0 +1,119 @@
+{
+  "model_name": "LogisticRegression",
+  "dataset_path": "ml\\data\\career_dataset.csv",
+  "dataset_rows": 800,
+  "train_rows": 640,
+  "test_rows": 160,
+  "num_classes": 10,
+  "classes": [
+    "AI Engineer",
+    "Cloud Engineer",
+    "Cybersecurity Analyst",
+    "Data Analyst",
+    "Data Scientist",
+    "Full Stack Developer",
+    "Java Developer",
+    "Machine Learning Engineer",
+    "Python Developer",
+    "Software Engineer"
+  ],
+  "numeric_features": [
+    "skill_count",
+    "education_level",
+    "experience_years",
+    "project_count",
+    "cert_count"
+  ],
+  "selected_metrics": {
+    "test_accuracy": 0.9375,
+    "macro_f1": 0.9383,
+    "weighted_f1": 0.9383,
+    "top_3_accuracy": 0.9938,
+    "top_5_accuracy": 0.9938,
+    "cv_5fold_mean_accuracy": 0.9313,
+    "cv_5fold_std": 0.0294
+  },
+  "candidate_comparison": {
+    "LogisticRegression": {
+      "test_accuracy": 0.9375,
+      "macro_f1": 0.9383,
+      "weighted_f1": 0.9383,
+      "top_3_accuracy": 0.9938,
+      "top_5_accuracy": 0.9938,
+      "cv_5fold_mean_accuracy": 0.9313,
+      "cv_5fold_std": 0.0294
+    },
+    "RandomForestClassifier": {
+      "test_accuracy": 0.8938,
+      "macro_f1": 0.8952,
+      "weighted_f1": 0.8952,
+      "top_3_accuracy": 0.9938,
+      "top_5_accuracy": 1.0,
+      "cv_5fold_mean_accuracy": 0.8906,
+      "cv_5fold_std": 0.0221
+    }
+  },
+  "per_class_metrics": {
+    "AI Engineer": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 16
+    },
+    "Cloud Engineer": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 16
+    },
+    "Cybersecurity Analyst": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 16
+    },
+    "Data Analyst": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 16
+    },
+    "Data Scientist": {
+      "precision": 0.7895,
+      "recall": 0.9375,
+      "f1_score": 0.8571,
+      "support": 16
+    },
+    "Full Stack Developer": {
+      "precision": 0.7895,
+      "recall": 0.9375,
+      "f1_score": 0.8571,
+      "support": 16
+    },
+    "Java Developer": {
+      "precision": 1.0,
+      "recall": 0.9375,
+      "f1_score": 0.9677,
+      "support": 16
+    },
+    "Machine Learning Engineer": {
+      "precision": 0.9286,
+      "recall": 0.8125,
+      "f1_score": 0.8667,
+      "support": 16
+    },
+    "Python Developer": {
+      "precision": 1.0,
+      "recall": 0.8125,
+      "f1_score": 0.8966,
+      "support": 16
+    },
+    "Software Engineer": {
+      "precision": 0.9375,
+      "recall": 0.9375,
+      "f1_score": 0.9375,
+      "support": 16
+    }
+  },
+  "trained_at": "2026-12-13T09:09:43.654540+00:00"
+}

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Resume Analyzer — EduPath AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="app-sidebar"></div>
+
+    <div class="main-wrapper">
+      <div id="app-topbar"></div>
+
+      <main class="page-content">
+        <div id="resume-status-banner" class="status-banner" style="display:none;" role="status" aria-live="polite">
+          <span id="resume-status-text"></span>
+        </div>
+
+        <section class="grid-sidebar-main">
+          <!-- Left Column: Upload & History -->
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Upload Resume (PDF / DOCX)</h2>
+                  <p class="card-subtitle">Secure upload (max 5 MB) &amp; NLP analysis</p>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="resume-role-select">Target Job Role</label>
+                <select id="resume-role-select" class="form-control">
+                  <option value="Machine Learning Engineer">Machine Learning Engineer</option>
+                  <option value="Data Scientist">Data Scientist</option>
+                  <option value="Full Stack AI Developer">Full Stack AI Developer</option>
+                  <option value="MLOps Engineer">MLOps Engineer</option>
+                  <option value="Backend Systems Engineer">Backend Systems Engineer</option>
+                </select>
+              </div>
+
+              <div class="dropzone" id="resume-dropzone" tabindex="0" role="button" aria-label="Drop PDF or DOCX resume">
+                <input type="file" id="resume-file-input" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden />
+                <div style="font-weight:700;color:var(--primary);margin-bottom:4px;">Drop PDF or DOCX here</div>
+                <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;" id="resume-file-name">Accepted: .PDF, .DOCX &bull; Max 5 MB</div>
+                <button type="button" class="btn btn-secondary btn-sm" id="browse-resume-btn">Browse File</button>
+              </div>
+
+              <!-- Upload Progress Bar -->
+              <div id="upload-progress-wrap" style="display:none;margin-top:14px;">
+                <div class="progress-meta" style="margin-bottom:6px;">
+                  <span style="font-size:12px;font-weight:600;" id="upload-progress-label">Uploading...</span>
+                  <span style="font-family:var(--font-mono);font-size:12px;font-weight:700;" id="upload-progress-pct">0%</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="upload-progress-bar" style="width:0%;"></div>
+                </div>
+              </div>
+
+              <div id="file-validation-error" style="display:none;margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--danger-bg);color:#991b1b;font-size:12.5px;font-weight:500;"></div>
+
+              <button type="button" class="btn btn-primary" style="width:100%;margin-top:16px;" id="analyze-resume-btn" disabled>
+                Analyze Resume
+              </button>
+            </article>
+
+            <!-- Analysis History -->
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Analysis History</h3>
+                  <p class="card-subtitle">Saved resume evaluations in MySQL</p>
+                </div>
+                <span class="badge badge-navy" id="history-count-badge">0 files</span>
+              </div>
+              <div id="resume-history-list" class="activity-list"></div>
+            </article>
+          </div>
+
+          <!-- Right Column: Analysis Results -->
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <div id="resume-empty-results" class="card">
+              <div class="empty-state">
+                <div class="empty-state-title">No resume analysis selected</div>
+                <p class="empty-state-text">Upload a PDF or DOCX resume on the left and click <strong>Analyze Resume</strong>, or select a saved entry from your Analysis History.</p>
+              </div>
+            </div>
+
+            <div id="resume-results-panel" style="display:none;flex-direction:column;gap:20px;">
+              <!-- Score Overview & Section Breakdown -->
+              <div class="grid-2">
+                <article class="card">
+                  <div class="card-header">
+                    <div>
+                      <h3 class="card-title">Resume Evaluation Score</h3>
+                      <p class="card-subtitle" id="ats-target-label">Target: --</p>
+                    </div>
+                    <span class="badge badge-purple" id="ats-grade-badge">--</span>
+                  </div>
+                  <div class="readiness-wrap">
+                    <div class="gauge-center-wrap">
+                      <canvas id="resumeAtsGauge"></canvas>
+                      <div class="gauge-center-label">
+                        <span class="gauge-score" id="ats-score-display">--</span>
+                        <span class="gauge-caption">/ 100</span>
+                      </div>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:7px;font-size:12.5px;">
+                      <div><strong>File:</strong> <span id="res-meta-filename">--</span></div>
+                      <div><strong>Word Count:</strong> <span id="res-meta-words">--</span></div>
+                      <div><strong>Quantified Metrics:</strong> <span id="metric-count-val">--</span></div>
+                      <div><strong>Role TF-IDF Fit:</strong> <span id="tfidf-fit-val">--</span></div>
+                      <div style="margin-top:4px;">
+                        <span class="badge badge-navy" id="feedback-source-badge">--</span>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="card">
+                  <div class="card-header">
+                    <div>
+                      <h3 class="card-title">Section-Wise Scores</h3>
+                      <p class="card-subtitle">Rule-based rubric breakdown</p>
+                    </div>
+                  </div>
+                  <div class="chart-box-sm">
+                    <canvas id="resumeSectionChart"></canvas>
+                  </div>
+                </article>
+              </div>
+
+              <!-- Extracted Contact & Education / Experience -->
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Extracted Candidate Profile &amp; Sections</h3>
+                    <p class="card-subtitle">Parsed via spaCy NLP without inventing absent fields</p>
+                  </div>
+                </div>
+                <div class="grid-3" style="margin-bottom:16px;">
+                  <div style="padding:12px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-subtle);">
+                    <div style="font-size:11px;color:var(--text-muted);font-weight:600;">FULL NAME</div>
+                    <div style="font-size:13.5px;font-weight:700;margin-top:3px;" id="ext-name">Not detected</div>
+                  </div>
+                  <div style="padding:12px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-subtle);">
+                    <div style="font-size:11px;color:var(--text-muted);font-weight:600;">EMAIL</div>
+                    <div style="font-size:13.5px;font-weight:700;margin-top:3px;word-break:break-word;" id="ext-email">Not detected</div>
+                  </div>
+                  <div style="padding:12px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-subtle);">
+                    <div style="font-size:11px;color:var(--text-muted);font-weight:600;">PHONE</div>
+                    <div style="font-size:13.5px;font-weight:700;margin-top:3px;" id="ext-phone">Not detected</div>
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div>
+                    <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">Education</div>
+                    <ul id="ext-education-list" style="padding-left:18px;font-size:12.5px;color:var(--text-secondary);"></ul>
+                  </div>
+                  <div>
+                    <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">Certifications</div>
+                    <ul id="ext-certifications-list" style="padding-left:18px;font-size:12.5px;color:var(--text-secondary);"></ul>
+                  </div>
+                </div>
+                <div class="grid-2" style="margin-top:14px;">
+                  <div>
+                    <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">Projects</div>
+                    <ul id="ext-projects-list" style="padding-left:18px;font-size:12.5px;color:var(--text-secondary);"></ul>
+                  </div>
+                  <div>
+                    <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">Work Experience</div>
+                    <ul id="ext-experience-list" style="padding-left:18px;font-size:12.5px;color:var(--text-secondary);"></ul>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Extracted Skills & Missing Target Skills -->
+              <div class="grid-2">
+                <article class="card">
+                  <div class="card-header">
+                    <div>
+                      <h3 class="card-title">Extracted Technical Skills</h3>
+                      <p class="card-subtitle">Languages, frameworks, databases &amp; tools</p>
+                    </div>
+                    <span class="badge badge-success" id="detected-count-badge">0 found</span>
+                  </div>
+                  <div id="categorized-skills-container" style="display:flex;flex-direction:column;gap:10px;"></div>
+                </article>
+
+                <article class="card">
+                  <div class="card-header">
+                    <div>
+                      <h3 class="card-title">Missing Target Skills &amp; Sections</h3>
+                      <p class="card-subtitle">Recommended additions for target role</p>
+                    </div>
+                    <span class="badge badge-danger" id="missing-count-badge">0 missing</span>
+                  </div>
+                  <div style="font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:6px;">Missing Skills</div>
+                  <div class="skill-chip-list" id="missing-keywords-list" style="margin-bottom:12px;"></div>
+                  <div style="font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:6px;">Missing Resume Sections</div>
+                  <div class="skill-chip-list" id="missing-sections-list"></div>
+                </article>
+              </div>
+
+              <!-- Strengths & Weaknesses -->
+              <div class="grid-2">
+                <article class="card">
+                  <div class="card-header">
+                    <div>
+                      <h3 class="card-title">Strengths</h3>
+                      <p class="card-subtitle">High-scoring aspects of your resume</p>
+                    </div>
+                  </div>
+                  <ul id="resume-strengths-list" style="padding-left:18px;font-size:13px;color:var(--text-secondary);display:flex;flex-direction:column;gap:6px;"></ul>
+                </article>
+
+                <article class="card">
+                  <div class="card-header">
+                    <div>
+                      <h3 class="card-title">Weaknesses</h3>
+                      <p class="card-subtitle">Areas lowering your evaluation score</p>
+                    </div>
+                  </div>
+                  <ul id="resume-weaknesses-list" style="padding-left:18px;font-size:13px;color:var(--text-secondary);display:flex;flex-direction:column;gap:6px;"></ul>
+                </article>
+              </div>
+
+              <!-- Improvement Recommendations -->
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Actionable Improvement Recommendations</h3>
+                    <p class="card-subtitle" id="summary-rec-subtitle">Tailored summary, project, skill &amp; ATS guidance</p>
+                  </div>
+                </div>
+                <div id="professional-summary-box" style="padding:12px 14px;border-radius:10px;background:var(--accent-light);color:var(--primary);font-size:13px;margin-bottom:14px;"></div>
+                <div class="activity-list" id="resume-suggestions-list"></div>
+              </article>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/data/demoStore.js"></script>
+  <script src="../js/utils/auth.js"></script>
+  <script src="../js/components/layout.js"></script>
+  <script src="../js/utils/charts.js"></script>
+  <script src="../js/pages/resume.js"></script>
+</body>
+</html>

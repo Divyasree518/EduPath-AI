@@ -1,0 +1,111 @@
+"""Business logic service layer for EduPath AI."""
+
+from backend.services.auth_service import (
+    get_authenticated_user,
+    login_user,
+    logout_user,
+    register_user,
+)
+from backend.services.career_service import (
+    generate_and_save_recommendations,
+    get_all_roles,
+    get_model_status,
+    get_role_by_id,
+    get_user_recommendations,
+)
+from backend.services.dashboard_service import (
+    get_dashboard_activity,
+    get_dashboard_overview,
+    get_dashboard_progress,
+    update_dashboard_profile,
+)
+from backend.services.interview_service import (
+    complete_interview_session,
+    get_interview_feedback,
+    get_interview_history,
+    get_interview_model_status,
+    get_interview_modes,
+    get_interview_session,
+    start_interview_session,
+    submit_interview_answer,
+)
+from backend.services.performance_service import (
+    get_performance_detail,
+    get_performance_history,
+    predict_and_save_performance,
+)
+from backend.services.resume_service import (
+    analyze_resume,
+    delete_resume,
+    get_resume_detail,
+    get_resume_history,
+    upload_resume,
+)
+from backend.services.roadmap_service import (
+    add_or_update_milestone,
+    generate_personalized_roadmap,
+    get_current_roadmap,
+    get_roadmap_detail,
+    get_roadmap_history,
+    get_roadmap_model_status,
+    get_roadmap_progress,
+    update_task_status,
+)
+from backend.services.skill_gap_service import (
+    add_manual_skill,
+    analyze_skill_gap,
+    collect_and_sync_student_skills,
+    delete_manual_skill,
+    get_analysis_detail,
+    get_analysis_history,
+    get_careers_with_skill_requirements,
+    update_manual_skill,
+)
+
+__all__ = [
+    "register_user",
+    "login_user",
+    "get_authenticated_user",
+    "logout_user",
+    "get_dashboard_overview",
+    "get_dashboard_activity",
+    "get_dashboard_progress",
+    "update_dashboard_profile",
+    "upload_resume",
+    "analyze_resume",
+    "get_resume_history",
+    "get_resume_detail",
+    "delete_resume",
+    "generate_and_save_recommendations",
+    "get_all_roles",
+    "get_model_status",
+    "get_role_by_id",
+    "get_user_recommendations",
+    "get_performance_detail",
+    "get_performance_history",
+    "predict_and_save_performance",
+    "add_manual_skill",
+    "analyze_skill_gap",
+    "collect_and_sync_student_skills",
+    "delete_manual_skill",
+    "get_analysis_detail",
+    "get_analysis_history",
+    "get_careers_with_skill_requirements",
+    "update_manual_skill",
+    "add_or_update_milestone",
+    "generate_personalized_roadmap",
+    "get_current_roadmap",
+    "get_roadmap_detail",
+    "get_roadmap_history",
+    "get_roadmap_model_status",
+    "get_roadmap_progress",
+    "update_task_status",
+    "complete_interview_session",
+    "get_interview_feedback",
+    "get_interview_history",
+    "get_interview_model_status",
+    "get_interview_modes",
+    "get_interview_session",
+    "start_interview_session",
+    "submit_interview_answer",
+]

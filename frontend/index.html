@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduPath AI — Student Intelligence Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="app-sidebar"></div>
+
+    <div class="main-wrapper">
+      <div id="app-topbar"></div>
+
+      <main class="page-content">
+        <!-- Loading / Error Status Banner -->
+        <div id="dashboard-status-banner" class="status-banner loading" role="status" aria-live="polite">
+          <span id="dashboard-status-text">Loading your student intelligence data from MySQL...</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="dashboard-retry-btn" style="display:none;">Retry</button>
+        </div>
+
+        <!-- A. Overview: Welcome Banner -->
+        <section class="hero-banner" id="section-overview">
+          <div>
+            <span class="hero-eyebrow">MySQL-Backed Student Workspace</span>
+            <h2 class="hero-title" id="welcome-heading">Welcome back!</h2>
+            <p class="hero-description" id="welcome-subtext">
+              Loading your personalized academic and career overview...
+            </p>
+          </div>
+          <div class="hero-actions">
+            <a href="pages/resume-analyzer.html" class="btn btn-primary">Analyze Resume</a>
+            <a href="pages/interview-prep.html" class="btn btn-ghost">Interview Practice</a>
+            <button type="button" class="btn btn-ghost btn-sm" id="refresh-dashboard-btn">Refresh Data</button>
+          </div>
+        </section>
+
+        <!-- A. Overview: Summary Cards -->
+        <section class="grid-4" aria-label="Dashboard Summary Metrics">
+          <article class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Resumes Uploaded</span>
+              <div class="kpi-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value" id="kpi-resumes-count">--</div>
+            <div class="kpi-meta" id="kpi-resume-score-meta">Awaiting data</div>
+          </article>
+
+          <article class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Career Recommendations</span>
+              <div class="kpi-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value" id="kpi-careers-count">--</div>
+            <div class="kpi-meta" id="kpi-careers-meta">Awaiting data</div>
+          </article>
+
+          <article class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Skill Gaps Identified</span>
+              <div class="kpi-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value" id="kpi-gaps-count">--</div>
+            <div class="kpi-meta" id="kpi-gaps-meta">Awaiting data</div>
+          </article>
+
+          <article class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Roadmap Progress</span>
+              <div class="kpi-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value" id="kpi-roadmap-pct">--</div>
+            <div class="kpi-meta" id="kpi-roadmap-meta">Awaiting data</div>
+          </article>
+        </section>
+
+        <!-- A. Overview: Progress Charts & Latest Student Activity -->
+        <section class="grid-asymmetric">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Progress &amp; Competency Charts</h3>
+                <p class="card-subtitle" id="progress-chart-subtitle">Live metrics fetched from MySQL</p>
+              </div>
+              <div class="tabs" role="tablist">
+                <button type="button" class="tab-btn active" data-chart-mode="modules">Module Progress</button>
+                <button type="button" class="tab-btn" data-chart-mode="skills">Skill Benchmark</button>
+                <button type="button" class="tab-btn" data-chart-mode="academic">GPA Predictions</button>
+              </div>
+            </div>
+            <div class="chart-box" id="progress-chart-wrapper">
+              <canvas id="dashboardProgressChart"></canvas>
+              <div id="progress-chart-empty" class="chart-empty" style="display:none;"></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Recent Student Activity</h3>
+                <p class="card-subtitle">Chronological events from your account records</p>
+              </div>
+              <span class="badge badge-navy" id="activity-count-badge">0 events</span>
+            </div>
+            <div class="activity-list" id="dashboard-activity-list"></div>
+          </article>
+        </section>
+
+        <!-- B. My Profile & C. Resume Analysis -->
+        <section class="grid-2">
+          <!-- B. My Profile -->
+          <article class="card" id="section-profile">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">My Profile</h3>
+                <p class="card-subtitle">Authenticated student identity &amp; education</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="edit-profile-btn">Edit Profile</button>
+            </div>
+
+            <div class="profile-header">
+              <div class="profile-avatar-lg" id="profile-avatar">--</div>
+              <div style="min-width:0;">
+                <div style="font-size:16px;font-weight:700;" id="profile-name">--</div>
+                <div style="font-size:12.5px;color:var(--text-muted);" id="profile-email">--</div>
+                <div style="font-size:12.5px;color:var(--text-secondary);margin-top:2px;" id="profile-education">Education not set</div>
+              </div>
+            </div>
+
+            <div class="profile-stat-grid">
+              <div class="profile-stat-item">
+                <div class="profile-stat-val" id="profile-cgpa">--</div>
+                <div class="profile-stat-lbl">CGPA</div>
+              </div>
+              <div class="profile-stat-item">
+                <div class="profile-stat-val" id="profile-skill-count">0</div>
+                <div class="profile-stat-lbl">Skills</div>
+              </div>
+              <div class="profile-stat-item">
+                <div class="profile-stat-val" id="profile-completion-val">0%</div>
+                <div class="profile-stat-lbl">Profile Complete</div>
+              </div>
+            </div>
+
+            <div class="progress-row" style="margin-bottom:14px;">
+              <div class="progress-meta">
+                <span style="font-weight:600;">Profile Completion</span>
+                <span style="font-family:var(--font-mono);font-weight:700;" id="profile-completion-label">0%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="profile-completion-bar" style="width:0%;"></div>
+              </div>
+            </div>
+
+            <div style="font-size:12.5px;font-weight:600;color:var(--text-secondary);margin-bottom:8px;">Recorded Skills</div>
+            <div class="skill-chip-list" id="profile-skills-list"></div>
+          </article>
+
+          <!-- C. Resume Analysis -->
+          <article class="card" id="section-resume">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Resume Analysis</h3>
+                <p class="card-subtitle">Uploaded resumes &amp; latest calculated evaluation</p>
+              </div>
+              <a href="pages/resume-analyzer.html" class="btn btn-secondary btn-sm">Open Analyzer</a>
+            </div>
+            <div id="resume-section-body"></div>
+          </article>
+        </section>
+
+        <!-- D. Career Recommendations & E. Skill Gap Analysis -->
+        <section class="grid-2">
+          <!-- D. Career Recommendations -->
+          <article class="card" id="section-careers">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Career Recommendations</h3>
+                <p class="card-subtitle">Engine-generated role matches &amp; required skills</p>
+              </div>
+              <a href="pages/career-engine.html" class="btn-link">Career Engine →</a>
+            </div>
+            <div id="career-section-body"></div>
+          </article>
+
+          <!-- E. Skill Gap Analysis -->
+          <article class="card" id="section-skill-gaps">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Skill Gap Analysis</h3>
+                <p class="card-subtitle">Existing vs missing skills &amp; completion rate</p>
+              </div>
+              <span class="badge badge-purple" id="skill-completion-badge">0% Complete</span>
+            </div>
+            <div id="skill-gap-section-body"></div>
+          </article>
+        </section>
+
+        <!-- F. Learning Roadmap & G. Interview Preparation -->
+        <section class="grid-2">
+          <!-- F. Learning Roadmap -->
+          <article class="card" id="section-roadmap">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Learning Roadmap</h3>
+                <p class="card-subtitle">Goals, completed tasks &amp; pending milestones</p>
+              </div>
+              <a href="pages/learning-roadmap.html" class="btn btn-primary btn-sm">View Roadmap</a>
+            </div>
+            <div id="roadmap-section-body"></div>
+          </article>
+
+          <!-- G. Interview Preparation -->
+          <article class="card" id="section-interview">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Interview Preparation</h3>
+                <p class="card-subtitle">Attempted questions, accuracy &amp; practice history</p>
+              </div>
+              <a href="pages/interview-prep.html" class="btn btn-secondary btn-sm">Practice Now</a>
+            </div>
+            <div id="interview-section-body"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Edit Profile Modal (persists to MySQL via PUT /api/dashboard/profile) -->
+  <div class="modal-overlay" id="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="card-title" id="profile-modal-title">Edit MySQL Student Profile</h3>
+        <button type="button" class="btn btn-secondary btn-sm" id="close-profile-modal">Close</button>
+      </div>
+      <form id="profile-edit-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="edit-name">Full Name</label>
+            <input type="text" id="edit-name" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit-degree">Degree &amp; Major</label>
+            <input type="text" id="edit-degree" class="form-control" placeholder="e.g., B.Tech Computer Science" />
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="edit-semester">Current Semester</label>
+              <input type="text" id="edit-semester" class="form-control" placeholder="e.g., Semester 6" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edit-cgpa">Current CGPA (0 - 10)</label>
+              <input type="number" id="edit-cgpa" class="form-control" min="0" max="10" step="0.01" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit-role">Target Career Role</label>
+            <select id="edit-role" class="form-control">
+              <option value="">Not selected</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit-skills">Skills (comma-separated)</label>
+            <input type="text" id="edit-skills" class="form-control" placeholder="e.g., Python, Flask, MySQL, Scikit-learn" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancel-profile-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="save-profile-submit-btn">Save to Database</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/data/demoStore.js"></script>
+  <script src="js/utils/auth.js"></script>
+  <script src="js/components/layout.js"></script>
+  <script src="js/utils/charts.js"></script>
+  <script src="js/pages/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+{
+  "model_version": "perf-v1.0.0",
+  "selected_model": "LinearRegression",
+  "dataset_path": "ml\\data\\student_performance_dataset.csv",
+  "dataset_rows": 1000,
+  "train_rows": 800,
+  "test_rows": 200,
+  "feature_columns": [
+    "previous_cgpa",
+    "previous_semester_gpa",
+    "subject_marks_avg",
+    "attendance_pct",
+    "assignment_completion_pct",
+    "internal_marks_pct",
+    "weekly_study_hours"
+  ],
+  "selected_metrics": {
+    "mae": 2.3367,
+    "rmse": 2.908,
+    "r2_score": 0.9064,
+    "cv_5fold_r2_mean": 0.9063,
+    "cv_5fold_r2_std": 0.0156
+  },
+  "candidate_comparison": {
+    "LinearRegression": {
+      "mae": 2.3367,
+      "rmse": 2.908,
+      "r2_score": 0.9064,
+      "cv_5fold_r2_mean": 0.9063,
+      "cv_5fold_r2_std": 0.0156
+    },
+    "RandomForestRegressor": {
+      "mae": 2.5339,
+      "rmse": 3.2425,
+      "r2_score": 0.8837,
+      "cv_5fold_r2_mean": 0.8773,
+      "cv_5fold_r2_std": 0.0153
+    },
+    "GradientBoostingRegressor": {
+      "mae": 2.4446,
+      "rmse": 3.043,
+      "r2_score": 0.8975,
+      "cv_5fold_r2_mean": 0.8969,
+      "cv_5fold_r2_std": 0.0148
+    }
+  },
+  "feature_importances_pct": {
+    "previous_cgpa": 21.23,
+    "internal_marks_pct": 17.66,
+    "weekly_study_hours": 15.86,
+    "previous_semester_gpa": 14.46,
+    "subject_marks_avg": 14.29,
+    "attendance_pct": 9.4,
+    "assignment_completion_pct": 7.1
+  },
+  "trained_at": "2026-12-13T09:20:15.786409+00:00"
+}

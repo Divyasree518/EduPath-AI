@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personalized AI Learning Roadmap — EduPath AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="app-sidebar"></div>
+
+    <div class="main-wrapper">
+      <div id="app-topbar"></div>
+
+      <main class="page-content">
+        <div id="rm-status-banner" class="status-banner" style="display:none;" role="status" aria-live="polite">
+          <span id="rm-status-text"></span>
+        </div>
+
+        <section class="grid-sidebar-main">
+          <!-- Left Column: Study Plan Generator & History -->
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Study Plan Generator</h2>
+                  <p class="card-subtitle">Tailored to your career, skill gaps &amp; schedule</p>
+                </div>
+                <span class="badge badge-purple" id="rm-engine-badge">Ready</span>
+              </div>
+
+              <form id="roadmap-generator-form">
+                <div class="form-group">
+                  <label class="form-label" for="rm-career-select">Target Career Goal</label>
+                  <select id="rm-career-select" class="form-control"></select>
+                </div>
+
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label class="form-label" for="rm-proficiency">Current Level</label>
+                    <select id="rm-proficiency" class="form-control">
+                      <option value="beginner">Beginner</option>
+                      <option value="intermediate">Intermediate</option>
+                      <option value="advanced">Advanced</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="rm-duration-weeks">Duration (Weeks)</label>
+                    <input type="number" id="rm-duration-weeks" class="form-control" min="2" max="24" value="8" required />
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label class="form-label" for="rm-daily-hours">Daily Study (hrs)</label>
+                    <input type="number" id="rm-daily-hours" class="form-control" min="0.5" max="8" step="0.5" value="2" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="rm-weekly-days">Study Days / Week</label>
+                    <input type="number" id="rm-weekly-days" class="form-control" min="1" max="7" value="5" required />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="rm-target-date">Target Completion Date (Optional)</label>
+                  <input type="date" id="rm-target-date" class="form-control" />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="rm-goals">Learning Goals (Optional)</label>
+                  <textarea id="rm-goals" class="form-control" rows="2" placeholder="e.g., Prepare for ML internships and build 2 portfolio APIs"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%;" id="generate-roadmap-btn">
+                  Generate Personalized Roadmap
+                </button>
+              </form>
+            </article>
+
+            <!-- Roadmap History -->
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Roadmap History</h3>
+                  <p class="card-subtitle">Resume any previously saved plan</p>
+                </div>
+                <span class="badge badge-navy" id="rm-history-count">0 plans</span>
+              </div>
+              <div class="activity-list" id="rm-history-list"></div>
+            </article>
+          </div>
+
+          <!-- Right Column: Active Roadmap Details -->
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <div id="rm-empty-state" class="card">
+              <div class="empty-state">
+                <div class="empty-state-title">No personalized roadmap generated yet</div>
+                <p class="empty-state-text">Select your target career, daily study hours, and duration on the left, then click <strong>Generate Personalized Roadmap</strong> to build your 4-level study plan.</p>
+              </div>
+            </div>
+
+            <div id="rm-active-panel" style="display:none;flex-direction:column;gap:20px;">
+              <!-- Progress Summary & Chart -->
+              <div class="grid-3">
+                <article class="card kpi-card">
+                  <span class="kpi-label">Overall Completion</span>
+                  <div class="kpi-value" id="rm-pct-val">0%</div>
+                  <div class="progress-track">
+                    <div class="progress-fill" id="rm-overall-bar" style="width:0%;"></div>
+                  </div>
+                  <div class="kpi-meta" id="rm-role-label">--</div>
+                </article>
+
+                <article class="card kpi-card">
+                  <span class="kpi-label">Tasks &amp; Study Hours</span>
+                  <div class="kpi-value" id="rm-count-val">0 / 0</div>
+                  <div class="kpi-meta"><span class="badge badge-purple" id="rm-hours-left">0h left</span></div>
+                </article>
+
+                <article class="card">
+                  <div class="card-header" style="margin-bottom:6px;">
+                    <div>
+                      <h3 class="card-title">Level Completion</h3>
+                      <p class="card-subtitle" id="rm-source-subtitle">Progress by level</p>
+                    </div>
+                  </div>
+                  <div class="chart-box-sm" style="height:125px;">
+                    <canvas id="roadmapLevelChart"></canvas>
+                  </div>
+                </article>
+              </div>
+
+              <!-- Summary Banner -->
+              <article class="card" style="background:var(--bg-subtle);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap;">
+                  <strong style="font-size:14.5px;color:var(--primary);" id="rm-active-title">--</strong>
+                  <span class="badge badge-navy" id="rm-source-badge">Rule-Based</span>
+                </div>
+                <p style="font-size:13px;color:var(--text-secondary);" id="rm-summary-text"></p>
+              </article>
+
+              <!-- 4-Level Timeline & Daily Task Checklist -->
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">4-Level Learning Timeline &amp; Task Checklist</h3>
+                    <p class="card-subtitle">Update task status (Pending, In Progress, Completed) to track real progress</p>
+                  </div>
+                  <div class="tabs" id="roadmap-filter-tabs">
+                    <button type="button" class="tab-btn active" data-filter="all">All</button>
+                    <button type="button" class="tab-btn" data-filter="pending">Pending</button>
+                    <button type="button" class="tab-btn" data-filter="in_progress">In Progress</button>
+                    <button type="button" class="tab-btn" data-filter="completed">Completed</button>
+                    <button type="button" class="tab-btn" data-filter="high">High Priority</button>
+                  </div>
+                </div>
+                <div id="roadmap-phases-container" style="display:flex;flex-direction:column;gap:18px;"></div>
+              </article>
+
+              <!-- Weekly Study Schedule & Milestones -->
+              <div class="grid-2">
+                <article class="card">
+                  <div class="card-header">
+                    <div>
+                      <h3 class="card-title">Weekly Study Schedule</h3>
+                      <p class="card-subtitle">Balanced topics, daily tasks &amp; revision blocks</p>
+                    </div>
+                  </div>
+                  <div class="activity-list" id="rm-weekly-schedule"></div>
+                </article>
+
+                <article class="card">
+                  <div class="card-header">
+                    <div>
+                      <h3 class="card-title">Milestones &amp; Project Targets</h3>
+                      <p class="card-subtitle">Auto-achieved on level completion + custom targets</p>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" id="open-milestone-modal-btn">+ Milestone</button>
+                  </div>
+                  <div class="activity-list" id="rm-milestones-list"></div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add Custom Milestone Modal -->
+  <div class="modal-overlay" id="milestone-modal" role="dialog" aria-modal="true" aria-labelledby="milestone-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="card-title" id="milestone-modal-title">Add Custom Milestone</h3>
+        <button type="button" class="btn btn-secondary btn-sm" id="close-milestone-modal">Close</button>
+      </div>
+      <form id="milestone-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="ms-title">Milestone Title</label>
+            <input type="text" id="ms-title" class="form-control" placeholder="e.g., Deploy Capstone API on Docker" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="ms-week">Target Week</label>
+            <input type="number" id="ms-week" class="form-control" min="1" max="24" value="4" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="ms-desc">Description</label>
+            <textarea id="ms-desc" class="form-control" rows="2" placeholder="Completion deliverable..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancel-milestone-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Milestone</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../js/data/demoStore.js"></script>
+  <script src="../js/utils/auth.js"></script>
+  <script src="../js/components/layout.js"></script>
+  <script src="../js/utils/charts.js"></script>
+  <script src="../js/pages/roadmap.js"></script>
+</body>
+</html>

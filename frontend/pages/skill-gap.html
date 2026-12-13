@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Skill Gap Analyzer — EduPath AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="app-sidebar"></div>
+
+    <div class="main-wrapper">
+      <div id="app-topbar"></div>
+
+      <main class="page-content">
+        <div id="gap-status-banner" class="status-banner" style="display:none;" role="status" aria-live="polite">
+          <span id="gap-status-text"></span>
+        </div>
+
+        <section class="grid-sidebar-main">
+          <!-- Left Column: Career Selection, Student Skills & History -->
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Target Career &amp; Skills</h2>
+                  <p class="card-subtitle">Synced with Profile, Resume &amp; Career Engine</p>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="gap-career-select">Select Target Career</label>
+                <select id="gap-career-select" class="form-control"></select>
+              </div>
+
+              <button type="button" class="btn btn-primary" style="width:100%;margin-bottom:16px;" id="analyze-gap-btn">
+                Analyze Skill Gap
+              </button>
+
+              <!-- Add Manual Skill Form -->
+              <form id="add-skill-form" style="padding:12px;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-subtle);margin-bottom:14px;">
+                <div style="font-size:12.5px;font-weight:700;margin-bottom:8px;">Add or Manage Skill</div>
+                <div class="form-group" style="margin-bottom:8px;">
+                  <input type="text" id="new-skill-name" class="form-control" placeholder="Skill name (e.g., Docker, PyTorch)" required />
+                </div>
+                <div class="grid-2" style="gap:8px;margin-bottom:8px;">
+                  <select id="new-skill-category" class="form-control">
+                    <option value="">Auto-categorize</option>
+                    <option value="Programming Languages">Programming Languages</option>
+                    <option value="Frontend Development">Frontend Development</option>
+                    <option value="Backend Development">Backend Development</option>
+                    <option value="Databases">Databases</option>
+                    <option value="AI & Machine Learning">AI &amp; Machine Learning</option>
+                    <option value="Data Analytics">Data Analytics</option>
+                    <option value="Cloud & DevOps">Cloud &amp; DevOps</option>
+                    <option value="Tools and Technologies">Tools and Technologies</option>
+                  </select>
+                  <input type="number" id="new-skill-proficiency" class="form-control" min="1" max="100" placeholder="Proficiency % (opt)" />
+                </div>
+                <button type="submit" class="btn btn-navy btn-sm" style="width:100%;">+ Add Skill</button>
+              </form>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span style="font-size:12.5px;font-weight:700;color:var(--text-secondary);">Your Existing Skills</span>
+                <span class="badge badge-navy" id="student-skill-total">0 skills</span>
+              </div>
+              <div id="student-skills-list" style="display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;"></div>
+            </article>
+
+            <!-- Analysis History -->
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Analysis History</h3>
+                  <p class="card-subtitle">Saved skill gap snapshots in MySQL</p>
+                </div>
+                <span class="badge badge-navy" id="gap-history-count">0 logs</span>
+              </div>
+              <div class="activity-list" id="gap-history-list"></div>
+            </article>
+          </div>
+
+          <!-- Right Column: Analysis Output -->
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <div id="gap-empty-state" class="card">
+              <div class="empty-state">
+                <div class="empty-state-title">No skill gap analysis selected</div>
+                <p class="empty-state-text">Choose a target career role on the left and click <strong>Analyze Skill Gap</strong> to compare your verified skills against industry requirements.</p>
+              </div>
+            </div>
+
+            <div id="gap-results-panel" style="display:none;flex-direction:column;gap:20px;">
+              <!-- KPI Strip -->
+              <div class="grid-3">
+                <article class="card kpi-card">
+                  <span class="kpi-label">Skill Match Percentage</span>
+                  <div class="kpi-value" id="gap-match-pct">--</div>
+                  <div class="kpi-meta"><span class="badge badge-purple" id="gap-role-badge">--</span></div>
+                </article>
+
+                <article class="card kpi-card">
+                  <span class="kpi-label">Matched Required Skills</span>
+                  <div class="kpi-value" id="gap-matched-count">--</div>
+                  <div class="kpi-meta" id="gap-total-req-meta">of -- required</div>
+                </article>
+
+                <article class="card kpi-card">
+                  <span class="kpi-label">Missing Required Skills</span>
+                  <div class="kpi-value" id="gap-missing-count">--</div>
+                  <div class="kpi-meta"><button type="button" class="btn-link" id="push-gaps-roadmap-btn">Add Gaps to Roadmap →</button></div>
+                </article>
+              </div>
+
+              <!-- Transparent Calculation & AI/Rule Explanation -->
+              <article class="card" style="background:var(--bg-subtle);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap;">
+                  <strong style="font-size:13.5px;color:var(--primary);" id="gap-calc-formula"></strong>
+                  <span class="badge badge-navy" id="gap-expl-source">Rule-Based</span>
+                </div>
+                <p style="font-size:13px;color:var(--text-secondary);" id="gap-expl-summary"></p>
+              </article>
+
+              <!-- Chart & Matched/Missing Overview -->
+              <div class="grid-2">
+                <article class="card">
+                  <div class="card-header">
+                    <div>
+                      <h3 class="card-title">Skill Comparison Chart</h3>
+                      <p class="card-subtitle">Required benchmark vs your verified level</p>
+                    </div>
+                  </div>
+                  <div class="chart-box">
+                    <canvas id="gapComparisonChart"></canvas>
+                  </div>
+                </article>
+
+                <article class="card">
+                  <div class="card-header">
+                    <div>
+                      <h3 class="card-title">Matched &amp; Missing Skills</h3>
+                      <p class="card-subtitle">Categorized against role requirements</p>
+                    </div>
+                  </div>
+                  <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">Matched Skills</div>
+                  <div class="skill-chip-list" id="gap-matched-chips" style="margin-bottom:12px;"></div>
+                  <div id="gap-partial-wrap" style="display:none;margin-bottom:12px;">
+                    <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">Partially Matched (Below Target Level)</div>
+                    <div class="skill-chip-list" id="gap-partial-chips"></div>
+                  </div>
+                  <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">Missing Skills</div>
+                  <div class="skill-chip-list" id="gap-missing-chips"></div>
+                </article>
+              </div>
+
+              <!-- Priority-Wise Gap Cards -->
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Priority-Wise Skill Gaps</h3>
+                    <p class="card-subtitle">High (Essential), Medium (Important) &amp; Low (Optional)</p>
+                  </div>
+                </div>
+                <div class="grid-3" id="gap-priority-cards"></div>
+              </article>
+
+              <!-- Personalized Learning Suggestions & Order -->
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Personalized Learning Order &amp; Practical Projects</h3>
+                    <p class="card-subtitle">Step-by-step recommendations derived from your missing skills</p>
+                  </div>
+                  <a href="learning-roadmap.html" class="btn btn-secondary btn-sm">Open Roadmap</a>
+                </div>
+                <div class="activity-list" id="gap-learning-order"></div>
+              </article>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/data/demoStore.js"></script>
+  <script src="../js/utils/auth.js"></script>
+  <script src="../js/components/layout.js"></script>
+  <script src="../js/utils/charts.js"></script>
+  <script src="../js/pages/skillGap.js"></script>
+</body>
+</html>

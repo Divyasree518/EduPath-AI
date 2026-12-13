@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Career Recommendation Engine — EduPath AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="app-sidebar"></div>
+
+    <div class="main-wrapper">
+      <div id="app-topbar"></div>
+
+      <main class="page-content">
+        <div id="career-status-banner" class="status-banner loading" role="status" aria-live="polite">
+          <span id="career-status-text">Loading ML career recommendations from MySQL...</span>
+        </div>
+
+        <section class="grid-sidebar-main">
+          <!-- Left Column: Student Skill Profile & Interests -->
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Student Skill Profile</h2>
+                  <p class="card-subtitle">Synced from your MySQL profile &amp; latest resume</p>
+                </div>
+                <span class="badge badge-purple" id="ml-model-badge">ML Loading</span>
+              </div>
+
+              <div class="profile-stat-grid" style="margin-bottom:14px;">
+                <div class="profile-stat-item">
+                  <div class="profile-stat-val" id="prof-skill-count">0</div>
+                  <div class="profile-stat-lbl">Skills</div>
+                </div>
+                <div class="profile-stat-item">
+                  <div class="profile-stat-val" id="prof-proj-count">0</div>
+                  <div class="profile-stat-lbl">Projects</div>
+                </div>
+                <div class="profile-stat-item">
+                  <div class="profile-stat-val" id="prof-exp-count">0</div>
+                  <div class="profile-stat-lbl">Experience</div>
+                </div>
+              </div>
+
+              <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">Detected &amp; Profile Skills</div>
+              <div class="skill-chip-list" id="student-skills-chips" style="margin-bottom:14px;"></div>
+
+              <div style="font-size:12px;color:var(--text-muted);margin-bottom:14px;" id="student-resume-source"></div>
+
+              <div class="form-group">
+                <span class="form-label">Career Interests (Optional Filter Boost)</span>
+                <div class="skill-chip-list" id="interest-chips"></div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="extra-skills-input">Include Additional Skills (comma-separated)</label>
+                <input type="text" id="extra-skills-input" class="form-control" placeholder="e.g., Docker, AWS, PyTorch" />
+              </div>
+
+              <button type="button" class="btn btn-primary" style="width:100%;" id="refresh-recommendations-btn">
+                Refresh Recommendations
+              </button>
+            </article>
+
+            <!-- Model Evaluation Metadata -->
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">ML Model Diagnostics</h3>
+                  <p class="card-subtitle">Trained Scikit-learn pipeline metrics</p>
+                </div>
+              </div>
+              <div id="model-diagnostics-body" style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:var(--text-secondary);"></div>
+            </article>
+          </div>
+
+          <!-- Right Column: Chart + Top 5 Career Recommendations -->
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Top 5 Career Compatibility Breakdown</h3>
+                  <p class="card-subtitle">Distinguishing Suitability Score, ML Classifier Confidence &amp; Skill Match %</p>
+                </div>
+                <span class="badge badge-purple" id="career-top-badge">Top 5</span>
+              </div>
+              <div class="chart-box" id="career-chart-wrap">
+                <canvas id="careerMatchChart"></canvas>
+                <div id="career-chart-empty" class="chart-empty" style="display:none;"></div>
+              </div>
+              <p id="career-disclaimer" style="font-size:11.5px;color:var(--text-muted);margin-top:10px;"></p>
+            </article>
+
+            <div id="career-empty-state" class="card" style="display:none;">
+              <div class="empty-state">
+                <div class="empty-state-title">Not enough profile data for ML recommendations</div>
+                <p class="empty-state-text" id="career-empty-msg">
+                  Add skills in your Student Profile, upload a resume in AI Resume Analyzer, or select career interests on the left to generate genuine ML career recommendations.
+                </p>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+                  <a href="../index.html#section-profile" class="btn btn-secondary btn-sm">Update My Profile</a>
+                  <a href="resume-analyzer.html" class="btn btn-primary btn-sm">Upload Resume</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2" id="career-cards-grid"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/data/demoStore.js"></script>
+  <script src="../js/utils/auth.js"></script>
+  <script src="../js/components/layout.js"></script>
+  <script src="../js/utils/charts.js"></script>
+  <script src="../js/pages/career.js"></script>
+</body>
+</html>

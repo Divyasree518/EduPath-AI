@@ -1,0 +1,78 @@
+# Render Infrastructure-as-Code Blueprint for EduPath AI
+# Note: Do NOT put secret values here. Configure sync: false secrets in Render Dashboard.
+services:
+  - type: web
+    name: edupath-ai-api
+    runtime: python
+    plan: starter
+    autoDeploy: true
+    buildCommand: pip install -r requirements.txt && python -m spacy download en_core_web_sm
+    startCommand: python wsgi.py
+    healthCheckPath: /api/health
+    disk:
+      name: edupath-uploads
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: FLASK_DEBUG
+        value: "false"
+      - key: LOG_LEVEL
+        value: INFO
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: UPLOAD_DIR
+        value: /var/data/uploads/resumes
+      - key: WAITRESS_THREADS
+        value: "8"
+      - key: MYSQL_POOL_SIZE
+        value: "8"
+      - key: MYSQL_CONNECT_TIMEOUT
+        value: "10"
+      - key: MYSQL_SSL_MODE
+        value: REQUIRED
+      - key: TRUSTED_PROXY_COUNT
+        value: "1"
+      - key: SECRET_KEY
+        sync: false
+      - key: JWT_SECRET_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: MYSQL_HOST
+        sync: false
+      - key: MYSQL_PORT
+        sync: false
+      - key: MYSQL_USER
+        sync: false
+      - key: MYSQL_PASSWORD
+        sync: false
+      - key: MYSQL_DATABASE
+        sync: false
+      - key: MYSQL_SSL_CA
+        sync: false
+
+  - type: web
+    name: edupath-ai-web
+    runtime: static
+    staticPublishPath: ./frontend
+    buildCommand: echo "EduPath AI static frontend ready"
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://edupath-ai-api.onrender.com/api/*
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin

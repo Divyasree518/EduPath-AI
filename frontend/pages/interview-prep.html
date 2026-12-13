@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Interview Preparation — EduPath AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="app-sidebar"></div>
+
+    <div class="main-wrapper">
+      <div id="app-topbar"></div>
+
+      <main class="page-content">
+        <div id="iv-status-banner" class="status-banner" style="display:none;" role="status" aria-live="polite">
+          <span id="iv-status-text"></span>
+        </div>
+
+        <section class="grid-sidebar-main">
+          <!-- Left Sidebar Panel: Setup, Chart & History -->
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Interview Session Setup</h2>
+                  <p class="card-subtitle">Configure mode, role, difficulty &amp; length</p>
+                </div>
+                <span class="badge badge-purple" id="iv-engine-badge">Ready</span>
+              </div>
+
+              <form id="interview-setup-form">
+                <div class="form-group">
+                  <label class="form-label" for="iv-mode-select">Interview Mode</label>
+                  <select id="iv-mode-select" class="form-control">
+                    <option value="technical">Technical Interview</option>
+                    <option value="hr">HR &amp; Behavioral Interview</option>
+                    <option value="resume">Resume-Based Interview</option>
+                    <option value="career">Career-Based Interview</option>
+                  </select>
+                </div>
+
+                <div class="form-group" id="iv-topic-group">
+                  <label class="form-label" for="iv-topic-select">Focus Topic (Optional)</label>
+                  <select id="iv-topic-select" class="form-control">
+                    <option value="">Balanced Mix Across Topics</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="iv-career-select">Target Career Role</label>
+                  <select id="iv-career-select" class="form-control"></select>
+                </div>
+
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label class="form-label" for="iv-difficulty-select">Difficulty</label>
+                    <select id="iv-difficulty-select" class="form-control">
+                      <option value="beginner">Beginner</option>
+                      <option value="intermediate" selected>Intermediate</option>
+                      <option value="advanced">Advanced</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="iv-count-select">Questions</label>
+                    <select id="iv-count-select" class="form-control">
+                      <option value="3">3 Questions</option>
+                      <option value="5" selected>5 Questions</option>
+                      <option value="8">8 Questions</option>
+                      <option value="10">10 Questions</option>
+                    </select>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%;" id="start-interview-btn">
+                  Start Interview
+                </button>
+              </form>
+            </article>
+
+            <!-- Performance / Rubric Visualization -->
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Evaluation Breakdown</h3>
+                  <p class="card-subtitle" id="iv-chart-subtitle">Rubric dimensions across your latest answer</p>
+                </div>
+              </div>
+              <div class="chart-box-sm" style="height:210px;">
+                <canvas id="interviewRadarChart"></canvas>
+              </div>
+            </article>
+
+            <!-- Session History -->
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Interview History</h3>
+                  <p class="card-subtitle">Resume or review previous sessions</p>
+                </div>
+                <span class="badge badge-navy" id="iv-history-count">0 sessions</span>
+              </div>
+              <div class="activity-list" id="iv-history-list"></div>
+            </article>
+          </div>
+
+          <!-- Right Main Panel: Empty State, Active Q&A Session, or Final Feedback -->
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <div id="iv-empty-state" class="card">
+              <div class="empty-state">
+                <div class="empty-state-title">No active interview session</div>
+                <p class="empty-state-text">
+                  Select an interview mode (<strong>Technical</strong>, <strong>HR</strong>, <strong>Resume-Based</strong>, or <strong>Career-Based</strong>), choose difficulty &amp; question count, and click <strong>Start Interview</strong>.
+                </p>
+              </div>
+            </div>
+
+            <!-- Active Question-at-a-Time Session View -->
+            <div id="iv-session-panel" style="display:none;flex-direction:column;gap:20px;">
+              <!-- Session Progress Header -->
+              <article class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+                  <div>
+                    <span class="badge badge-navy" id="iv-session-meta">--</span>
+                    <span class="badge badge-purple" id="iv-gen-source-badge">Rule-Based</span>
+                  </div>
+                  <div style="font-family:var(--font-mono);font-size:12.5px;font-weight:700;color:var(--primary);" id="iv-progress-label">
+                    Question 1 of 5 • 0 answered
+                  </div>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="iv-session-progress-bar" style="width:0%;"></div>
+                </div>
+              </article>
+
+              <!-- Current Question & Answer Box -->
+              <article class="card">
+                <div class="card-header" style="align-items:flex-start;">
+                  <div>
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+                      <span class="badge badge-purple" id="q-category-badge">Category</span>
+                      <span class="badge badge-navy" id="q-topic-badge">Topic</span>
+                      <span class="badge badge-navy" id="q-difficulty-badge">Difficulty</span>
+                    </div>
+                    <h2 class="card-title" style="font-size:17px;line-height:1.45;" id="q-prompt-text">--</h2>
+                  </div>
+                </div>
+
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                  <button type="button" class="btn btn-secondary btn-sm" id="toggle-criteria-btn">Show Evaluation Criteria</button>
+                </div>
+
+                <div id="q-criteria-box" style="display:none;padding:12px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border-color);font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;"></div>
+
+                <div class="form-group">
+                  <label class="form-label" for="interview-answer-input">
+                    <span>Your Answer</span>
+                    <span id="answer-word-count" style="font-family:var(--font-mono);font-size:11.5px;">0 words</span>
+                  </label>
+                  <textarea id="interview-answer-input" class="form-control" rows="7" placeholder="Structure your response clearly with key technical concepts, design tradeoffs, or STAR examples..."></textarea>
+                </div>
+
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-secondary" id="prev-question-btn">← Previous</button>
+                    <button type="button" class="btn btn-primary" id="submit-answer-btn">Submit Answer</button>
+                    <button type="button" class="btn btn-secondary" id="next-question-btn">Next Question →</button>
+                  </div>
+                  <button type="button" class="btn btn-navy" id="complete-interview-btn">Complete Interview</button>
+                </div>
+              </article>
+
+              <!-- Current Question Evaluation Result -->
+              <article class="card" id="evaluation-result-card" style="display:none;">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Answer Evaluation &amp; Feedback</h3>
+                    <p class="card-subtitle" id="eval-disclaimer-text">--</p>
+                  </div>
+                  <div style="display:flex;gap:8px;align-items:center;">
+                    <span class="badge badge-navy" id="eval-source-badge">Source</span>
+                    <span class="badge badge-purple" id="eval-score-badge">--/100</span>
+                  </div>
+                </div>
+
+                <div class="grid-2" style="margin-bottom:14px;">
+                  <div>
+                    <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">Covered Concepts</div>
+                    <div class="skill-chip-list" id="eval-covered-chips"></div>
+                  </div>
+                  <div>
+                    <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">Missing Concepts</div>
+                    <div class="skill-chip-list" id="eval-missing-chips"></div>
+                  </div>
+                </div>
+
+                <div class="grid-2" style="margin-bottom:14px;">
+                  <div style="padding:12px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border-color);">
+                    <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">Strengths</div>
+                    <ul id="eval-strengths-list" style="margin:0;padding-left:18px;font-size:12.5px;color:var(--text-secondary);"></ul>
+                  </div>
+                  <div style="padding:12px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border-color);">
+                    <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">Areas to Improve</div>
+                    <ul id="eval-weaknesses-list" style="margin:0;padding-left:18px;font-size:12.5px;color:var(--text-secondary);"></ul>
+                  </div>
+                </div>
+
+                <div style="padding:12px;border-radius:10px;background:var(--accent-light);color:var(--primary);font-size:13px;margin-bottom:10px;">
+                  <strong>Model Concept Guide:</strong> <span id="eval-explanation-text"></span>
+                </div>
+
+                <div style="font-size:12.5px;color:var(--text-secondary);">
+                  <strong>Actionable Suggestions:</strong>
+                  <ul id="eval-suggestions-list" style="margin:6px 0 0;padding-left:18px;"></ul>
+                </div>
+              </article>
+            </div>
+
+            <!-- Final Completion & Evaluation Summary Screen -->
+            <div id="iv-completion-panel" style="display:none;flex-direction:column;gap:20px;">
+              <div class="grid-3">
+                <article class="card kpi-card">
+                  <span class="kpi-label">Overall Interview Score</span>
+                  <div class="kpi-value" id="final-score-val">--</div>
+                  <div class="kpi-meta" id="final-eval-source-label">--</div>
+                </article>
+
+                <article class="card kpi-card">
+                  <span class="kpi-label">Questions Completed</span>
+                  <div class="kpi-value" id="final-answered-val">--</div>
+                  <div class="kpi-meta" id="final-mode-label">--</div>
+                </article>
+
+                <article class="card">
+                  <div class="card-header" style="margin-bottom:6px;">
+                    <div>
+                      <h3 class="card-title">Topic Performance</h3>
+                      <p class="card-subtitle">Score by interview topic</p>
+                    </div>
+                  </div>
+                  <div class="chart-box-sm" style="height:130px;">
+                    <canvas id="interviewTopicChart"></canvas>
+                  </div>
+                </article>
+              </div>
+
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Final Feedback &amp; Revision Plan</h3>
+                    <p class="card-subtitle" id="final-eval-note">--</p>
+                  </div>
+                  <a href="learning-roadmap.html" class="btn btn-secondary btn-sm">Open Learning Roadmap →</a>
+                </div>
+
+                <div class="grid-2" style="margin-bottom:16px;">
+                  <div>
+                    <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">Strong Areas</div>
+                    <div class="skill-chip-list" id="final-strong-chips"></div>
+                  </div>
+                  <div>
+                    <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">Weak Areas &amp; Topics to Revise</div>
+                    <div class="skill-chip-list" id="final-weak-chips"></div>
+                  </div>
+                </div>
+
+                <div style="padding:14px;border-radius:12px;background:var(--bg-subtle);border:1px solid var(--border-color);">
+                  <div style="font-size:13px;font-weight:700;margin-bottom:6px;">Personalized Recommendations</div>
+                  <ul id="final-recommendations-list" style="margin:0;padding-left:18px;font-size:13px;color:var(--text-secondary);"></ul>
+                </div>
+              </article>
+
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Question-Wise Feedback Breakdown</h3>
+                    <p class="card-subtitle">Review your submitted answers, scores &amp; missing concepts</p>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-sm" id="new-session-btn">Start Another Interview</button>
+                </div>
+                <div id="final-questions-breakdown" style="display:flex;flex-direction:column;gap:14px;"></div>
+              </article>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/data/demoStore.js"></script>
+  <script src="../js/utils/auth.js"></script>
+  <script src="../js/components/layout.js"></script>
+  <script src="../js/utils/charts.js"></script>
+  <script src="../js/pages/interview.js"></script>
+</body>
+</html>
